@@ -1337,8 +1337,9 @@ declare module '../../index' {
   }
 
   interface TaroStatic {
-    /** 保存文件系统的文件到用户磁盘，仅在 PC 端支持
-     * @supported weapp, alipay
+    /** 保存文件到用户磁盘。小程序端仅在 PC 上支持。
+     * H5 接受同源文件地址和 Blob URL，成功回调表示已请求浏览器下载。
+     * @supported weapp, alipay, h5
      * @example
      * ```tsx
      * Taro.saveFileToDisk({
@@ -1464,7 +1465,7 @@ declare module '../../index' {
     getFileInfo(option: getFileInfo.Option): Promise<getFileInfo.SuccessCallbackResult | getFileInfo.FailCallbackResult>
 
     /** 获取全局唯一的文件管理器
-     * @supported weapp, alipay, swan, jd, qq, tt, harmony_hybrid
+     * @supported weapp, alipay, swan, jd, qq, tt, harmony_hybrid, harmony
      * @see https://developers.weixin.qq.com/miniprogram/dev/api/file/wx.getFileSystemManager.html
      */
     getFileSystemManager(): FileSystemManager
