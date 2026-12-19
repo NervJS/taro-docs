@@ -5,7 +5,7 @@ sidebar_label: Button
 
 按钮
 
-支持情况：<img title="微信小程序" src={require('@site/static/img/platform/weapp.png').default} className="icon_platform" width="25px"/> <img title="百度小程序" src={require('@site/static/img/platform/swan.png').default} className="icon_platform" width="25px"/> <img title="支付宝小程序" src={require('@site/static/img/platform/alipay.png').default} className="icon_platform" width="25px"/> <img title="抖音小程序" src={require('@site/static/img/platform/tt.png').default} className="icon_platform" width="25px"/> <img title="QQ 小程序" src={require('@site/static/img/platform/qq.png').default} className="icon_platform" width="25px"/> <img title="京东小程序" src={require('@site/static/img/platform/jd.png').default} className="icon_platform" width="25px"/> <img title="H5" src={require('@site/static/img/platform/h5.png').default} className="icon_platform" width="25px"/> <img title="ASCF元服务" src={require('@site/static/img/platform/ascf.png').default} className="icon_platform" width="25px"/> <img title="React Native" src={require('@site/static/img/platform/rn.png').default} className="icon_platform" width="25px"/> <img title="Harmony" src={require('@site/static/img/platform/harmony.png').default} className="icon_platform" width="25px"/> <img title="Harmony hybrid" src={require('@site/static/img/platform/harmonyHybrid.png').default} className="icon_platform" width="25px"/>
+支持情况：<img title="微信小程序" src={require('@site/static/img/platform/weapp.png').default} className="icon_platform" width="25px"/> <img title="百度小程序" src={require('@site/static/img/platform/swan.png').default} className="icon_platform" width="25px"/> <img title="支付宝小程序" src={require('@site/static/img/platform/alipay.png').default} className="icon_platform" width="25px"/> <img title="抖音小程序" src={require('@site/static/img/platform/tt.png').default} className="icon_platform" width="25px"/> <img title="QQ 小程序" src={require('@site/static/img/platform/qq.png').default} className="icon_platform" width="25px"/> <img title="京东小程序" src={require('@site/static/img/platform/jd.png').default} className="icon_platform" width="25px"/> <img title="H5" src={require('@site/static/img/platform/h5.png').default} className="icon_platform" width="25px"/> <img title="React Native" src={require('@site/static/img/platform/rn.png').default} className="icon_platform" width="25px"/> <img title="Harmony" src={require('@site/static/img/platform/harmony.png').default} className="icon_platform" width="25px"/> <img title="Harmony hybrid" src={require('@site/static/img/platform/harmonyHybrid.png').default} className="icon_platform" width="25px"/>
 
 > [参考文档](https://developers.weixin.qq.com/miniprogram/dev/component/button.html)
 
@@ -190,6 +190,11 @@ export default {
 | formType | `keyof FormType` |  | 否 | 用于 `<form/>` 组件，点击分别会触发 `<form/>` 组件的 submit/reset 事件 |
 | openType | `OpenType` |  | 否 | 微信开放能力 |
 | hoverClass | `string` | `button-hover` | 否 | 指定按下去的样式类。当 `hover-class="none"` 时，没有点击态效果 |
+| appBundleName | `string` | `none` | 否 | open-type=launchApp时有效，表示待启动Ability所在的应用Bundle名称。 |
+| appModuleName | `string` | `none` | 否 | open-type=launchApp时有效，表示待启动Ability所属的模块名称。 |
+| appAbilityName | `string` | `none` | 否 | open-type=launchApp时有效，表示待启动Ability名称。 |
+| appParameters | `Object` | `none` | 否 | open-type=launchApp时有效，表示启动Ability时的自定义参数。 |
+| activityType | `string` | `none` | 否 | open-type=liveActivity时有效，表示子场景ID，当open-type=liveActivity时，该参数必填。 |
 | hoverStyle | `StyleProp<ViewStyle>` | `none` | 否 | 由于 RN 不支持 hoverClass，故 RN 端的 Button 组件实现了 `hoverStyle`属性，写法和 style 类似，只不过 `hoverStyle` 的样式是指定按下去的样式。 |
 | hoverStopPropagation | `boolean` | `false` | 否 | 指定是否阻止本节点的祖先节点出现点击态 |
 | hoverStartTime | `number` | `20` | 否 | 按住后多久出现点击态，单位毫秒 |
@@ -202,6 +207,7 @@ export default {
 | appParameter | `string` |  | 否 | 打开 APP 时，向 APP 传递的参数<br /><br />生效时机：`open-type="launchApp"` |
 | scope | "userInfo" or "phoneNumber" |  | 否 | 支付宝小程序 scope<br /><br />生效时机：`open-type="getAuthorize"` |
 | showMessageCard | `boolean` | `false` | 否 | 显示会话内消息卡片<br /><br />生效时机：`open-type="contact"` |
+| phoneNumberNoQuotaToast | `boolean` | `true` | 否 | 当手机号快速验证或手机号实时验证额度用尽时，是否对用户展示平台默认提示<br /><br />生效时机：`open-type="getPhoneNumber"` 或 `open-type="getRealtimePhoneNumber"` |
 | publicId | `string` |  | 否 | 生活号 id，必须是当前小程序同主体且已关联的生活号，open-type="lifestyle" 时有效。 |
 | templateId | string or string[] |  | 否 | 发送订阅类模板消息所用的模板库标题 ID ，可通过 getTemplateLibraryList 获取<br />当参数类型为 Array 时，可传递 1~3 个模板库标题 ID |
 | subscribeId | `string` |  | 否 | 发送订阅类模板消息时所使用的唯一标识符，内容由开发者自定义，用来标识订阅场景<br />注意：同一用户在同一 subscribe-id 下的多次授权不累积下发权限，只能下发一条。若要订阅多条，需要不同 subscribe-id |
@@ -220,12 +226,14 @@ export default {
 | onGetAuthorize | `CommonEventFunction` |  | 否 | 支付宝获取会员基础信息授权回调<br /><br />生效时机：`open-type="getAuthorize"` |
 | onContact | `CommonEventFunction<onContactEventDetail>` |  | 否 | 客服消息回调<br /><br />生效时机：`open-type="contact"` |
 | onGetPhoneNumber | `CommonEventFunction<onGetPhoneNumberEventDetail>` |  | 否 | 获取用户手机号回调<br /><br />生效时机：`open-type="getPhoneNumber"` |
+| onGetPhoneNumberAndRiskLevel | `CommonEventFunction<onGetPhoneNumberAndRiskLevelEventDetail>` |  | 否 | 获取手机号和风险等级的回调<br /><br />生效时机：`open-type="getPhoneNumberAndRiskLevel"` |
+| onCreateLiveActivity | `CommonEventFunction<onCreateLiveActivityEventDetail>` |  | 否 | 获取服务动态授权码的回调<br /><br />生效时机：`open-type="liveActivity"` |
 | onGetRealTimePhoneNumber | `CommonEventFunction<onGetRealTimePhoneNumberEventDetail>` |  | 否 | 手机号实时验证回调，`open-type="getRealtimePhoneNumber"` 时有效 |
 | onError | `CommonEventFunction` |  | 否 | 当使用开放能力时，发生错误的回调<br /><br />生效时机：`open-type="launchApp"` |
 | onOpenSetting | `CommonEventFunction<onOpenSettingEventDetail>` |  | 否 | 在打开授权设置页后回调<br /><br />生效时机：`open-type="openSetting"` |
 | onLaunchApp | `CommonEventFunction` |  | 否 | 打开 APP 成功的回调<br /><br />生效时机：`open-type="launchApp"` |
 | onChooseAvatar | `CommonEventFunction` |  | 否 | 获取用户头像回调<br /><br />生效时机：`open-type="chooseAvatar"` |
-| onAgreePrivacyAuthorization | `CommonEventFunction` |  | 否 | 用户同意隐私协议事件回调，`open-type="agreePrivacyAuthorization"`时有效 |
+| onAgreePrivacyAuthorization | `CommonEventFunction` |  | 否 | 用户同意隐私协议事件回调，`open-type="agreePrivacyAuthorization"` 时有效 |
 | onTap | `CommonEventFunction` |  | 否 | 点击。<br />说明： 每点击一次会触发一次事件，建议自行使用代码防止重复点击,可以使用 js 防抖和节流实现。 |
 | onFollowLifestyle | CommonEventFunction<{ followStatus: true or 1 or 2 or 3; }> |  | 否 | 当 open-type 为 lifestyle 时有效。<br />当点击按钮时触发。<br />event.detail = { followStatus }，followStatus 合法值有 1、2、3，其中 1 表示已关注。2 表示用户不允许关注。3 表示发生未知错误；<br />已知问题：基础库 1.0，当用户在点击按钮前已关注生活号，event.detail.followStatus 的值为 true。 |
 | onChooseAddress | `CommonEventFunction` |  | 否 | 用户点击该按钮时，调起用户编辑收货地址原生界面，并在编辑完成后返回用户选择的地址，从返回参数的 detail 中获取，和 swan.chooseAddress 一样的。和 open-type 搭配使用，使用时机：open-type="chooseAddress" |
@@ -239,62 +247,70 @@ export default {
 
 ### API 支持度
 
-| API | 微信小程序 | 百度小程序 | 支付宝小程序 | 抖音小程序 | QQ 小程序 | 京东小程序 | H5 | React Native | Harmony | Harmony hybrid | ASCF元服务 |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| ButtonProps.size | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ | ✔️ |
-| ButtonProps.type | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
-| ButtonProps.plain | ✔️ | ✔️ | ✔️ |  | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
-| ButtonProps.disabled | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
-| ButtonProps.loading | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
-| ButtonProps.formType | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  |  | ✔️ |  | ✔️ |
-| ButtonProps.openType | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  |  |  |  | ✔️ |
-| ButtonProps.hoverClass | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️(支持 hoverStyle 属性，但框架未支持 hoverClass) |  | ✔️ | ✔️ |
-| ButtonProps.hoverStyle |  |  |  |  |  |  |  | ✔️ |  |  |  |
-| ButtonProps.hoverStopPropagation | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  |  |  |  | ✔️ |
-| ButtonProps.hoverStartTime | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ | ✔️ |
-| ButtonProps.hoverStayTime | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ | ✔️ |
-| ButtonProps.lang | ✔️ |  |  |  | ✔️ | ✔️ |  |  |  |  |  |
-| ButtonProps.sessionFrom | ✔️ | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.sendMessageTitle | ✔️ | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.sendMessagePath | ✔️ | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.sendMessageImg | ✔️ | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.appParameter | ✔️ |  |  |  | ✔️ | ✔️ |  |  |  |  | ✔️ |
-| ButtonProps.scope |  |  | ✔️ |  |  |  |  |  |  |  |  |
-| ButtonProps.showMessageCard | ✔️ | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.publicId |  |  | ✔️ |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.templateId |  | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.subscribeId |  | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.groupId |  |  |  | ✔️(通过创建聊天群、查询群信息获取) | ✔️(打开群资料卡时，传递的群号) |  |  |  |  |  |  |
-| ButtonProps.guildId |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.shareType |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.shareMode |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.ariaLabel |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.openId |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.shareMessageFriendInfo |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.shareMessageTitle |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.shareMessageImg |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.dataAwemeId |  |  |  | ✔️ |  |  |  |  |  |  |  |
-| ButtonProps.dataIsHalfPage |  |  |  | ✔️ |  |  |  |  |  |  |  |
-| ButtonProps.onGetUserInfo | ✔️ | ✔️ | ✔️ |  | ✔️ | ✔️ |  |  |  |  |  |
-| ButtonProps.onGetAuthorize |  |  | ✔️ |  |  |  |  |  |  |  |  |
-| ButtonProps.onContact | ✔️ | ✔️ |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.onGetPhoneNumber | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ |  |  |  |  |  |
-| ButtonProps.onGetRealTimePhoneNumber | ✔️ |  |  |  |  |  |  |  |  |  |  |
-| ButtonProps.onError | ✔️ |  | ✔️ |  | ✔️ | ✔️ |  |  |  |  | ✔️ |
-| ButtonProps.onOpenSetting | ✔️ | ✔️ |  | ✔️ | ✔️ | ✔️ |  |  |  |  | ✔️ |
-| ButtonProps.onLaunchApp | ✔️ |  |  |  | ✔️ |  |  |  |  |  | ✔️ |
-| ButtonProps.onChooseAvatar | ✔️ |  |  |  |  |  |  |  |  |  |  |
-| ButtonProps.onAgreePrivacyAuthorization | ✔️ |  |  |  |  |  |  |  |  |  |  |
-| ButtonProps.onTap |  |  | ✔️ |  |  |  |  |  |  |  |  |
-| ButtonProps.onFollowLifestyle |  |  | ✔️ |  |  |  |  |  |  |  |  |
-| ButtonProps.onChooseAddress |  | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.onChooseInvoiceTitle |  | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.onLogin |  | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.onSubscribe |  | ✔️ |  |  |  |  |  |  |  |  |  |
-| ButtonProps.onAddFriend |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.onAddGroupApp |  |  |  |  | ✔️ |  |  |  |  |  |  |
-| ButtonProps.onOpenAwemeUserProfile |  |  |  | ✔️ |  |  |  |  |  |  |  |
-| ButtonProps.onJoinGroup |  |  |  | ✔️ |  |  |  |  |  |  |  |
+| API | 微信小程序 | 百度小程序 | 支付宝小程序 | 抖音小程序 | QQ 小程序 | 京东小程序 | H5 | React Native | Harmony | Harmony hybrid |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ButtonProps.size | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ |
+| ButtonProps.type | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
+| ButtonProps.plain | ✔️ | ✔️ | ✔️ |  | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
+| ButtonProps.disabled | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
+| ButtonProps.loading | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
+| ButtonProps.formType | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  |  | ✔️ |  |
+| ButtonProps.openType | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  |  |  |  |
+| ButtonProps.hoverClass | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️(支持 hoverStyle 属性，但框架未支持 hoverClass) |  | ✔️ |
+| ButtonProps.appBundleName |  |  |  |  |  |  |  |  |  |  |
+| ButtonProps.appModuleName |  |  |  |  |  |  |  |  |  |  |
+| ButtonProps.appAbilityName |  |  |  |  |  |  |  |  |  |  |
+| ButtonProps.appParameters |  |  |  |  |  |  |  |  |  |  |
+| ButtonProps.activityType |  |  |  |  |  |  |  |  |  |  |
+| ButtonProps.hoverStyle |  |  |  |  |  |  |  | ✔️ |  |  |
+| ButtonProps.hoverStopPropagation | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  |  |  |  |
+| ButtonProps.hoverStartTime | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ |
+| ButtonProps.hoverStayTime | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ |
+| ButtonProps.lang | ✔️ |  |  |  | ✔️ | ✔️ |  |  |  |  |
+| ButtonProps.sessionFrom | ✔️ | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.sendMessageTitle | ✔️ | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.sendMessagePath | ✔️ | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.sendMessageImg | ✔️ | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.appParameter | ✔️ |  |  |  | ✔️ | ✔️ |  |  |  |  |
+| ButtonProps.scope |  |  | ✔️ |  |  |  |  |  |  |  |
+| ButtonProps.showMessageCard | ✔️ | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.phoneNumberNoQuotaToast | ✔️ |  |  |  |  |  |  |  |  |  |
+| ButtonProps.publicId |  |  | ✔️ |  | ✔️ |  |  |  |  |  |
+| ButtonProps.templateId |  | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.subscribeId |  | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.groupId |  |  |  | ✔️(通过创建聊天群、查询群信息获取) | ✔️(打开群资料卡时，传递的群号) |  |  |  |  |  |
+| ButtonProps.guildId |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.shareType |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.shareMode |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.ariaLabel |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.openId |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.shareMessageFriendInfo |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.shareMessageTitle |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.shareMessageImg |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.dataAwemeId |  |  |  | ✔️ |  |  |  |  |  |  |
+| ButtonProps.dataIsHalfPage |  |  |  | ✔️ |  |  |  |  |  |  |
+| ButtonProps.onGetUserInfo | ✔️ | ✔️ | ✔️ |  | ✔️ | ✔️ |  |  |  |  |
+| ButtonProps.onGetAuthorize |  |  | ✔️ |  |  |  |  |  |  |  |
+| ButtonProps.onContact | ✔️ | ✔️ |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.onGetPhoneNumber | ✔️ | ✔️ | ✔️ | ✔️ |  | ✔️ |  |  |  |  |
+| ButtonProps.onGetPhoneNumberAndRiskLevel |  |  |  |  |  |  |  |  |  |  |
+| ButtonProps.onCreateLiveActivity |  |  |  |  |  |  |  |  |  |  |
+| ButtonProps.onGetRealTimePhoneNumber | ✔️ |  |  |  |  |  |  |  |  |  |
+| ButtonProps.onError | ✔️ |  | ✔️ |  | ✔️ | ✔️ |  |  |  |  |
+| ButtonProps.onOpenSetting | ✔️ | ✔️ |  | ✔️ | ✔️ | ✔️ |  |  |  |  |
+| ButtonProps.onLaunchApp | ✔️ |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.onChooseAvatar | ✔️ |  |  |  |  |  |  |  |  |  |
+| ButtonProps.onAgreePrivacyAuthorization | ✔️ |  | ✔️ |  |  |  |  |  |  |  |
+| ButtonProps.onTap |  |  | ✔️ |  |  |  |  |  |  |  |
+| ButtonProps.onFollowLifestyle |  |  | ✔️ |  |  |  |  |  |  |  |
+| ButtonProps.onChooseAddress |  | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.onChooseInvoiceTitle |  | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.onLogin |  | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.onSubscribe |  | ✔️ |  |  |  |  |  |  |  |  |
+| ButtonProps.onAddFriend |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.onAddGroupApp |  |  |  |  | ✔️ |  |  |  |  |  |
+| ButtonProps.onOpenAwemeUserProfile |  |  |  | ✔️ |  |  |  |  |  |  |
+| ButtonProps.onJoinGroup |  |  |  | ✔️ |  |  |  |  |  |  |
 
 ### Size
 
@@ -334,8 +350,9 @@ open-type 的合法值
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
+| ascf | `{ getPhoneNumber: any; openSetting: any; launchApp: any; share: any; liveActivity: any; getPhoneNumberAndRiskLevel: any; }` |  |
 | weapp | { contact: any; share: any; getPhoneNumber: any; getRealtimePhoneNumber: any; getUserInfo: any; launchApp: any; openSetting: any; feedback: any; chooseAvatar: any; agreePrivacyAuthorization: any; "getPhoneNumberoragreePrivacyAuthorization": any; "getRealtimePhoneNumberoragreePrivacyAuthorization": any; "getUserInfoorag... |  |
-| alipay | `{ share: any; getAuthorize: any; contactShare: any; lifestyle: any; }` | 支付宝小程序专属的 open-type 合法值<br />[参考地址](https://opendocs.alipay.com/mini/component/button) |
+| alipay | `{ share: any; getAuthorize: any; agreePrivacyAuthorization: any; contactShare: any; lifestyle: any; }` | 支付宝小程序专属的 open-type 合法值<br />[参考地址](https://opendocs.alipay.com/mini/component/button) |
 | qq | `{ share: any; getUserInfo: any; launchApp: any; openSetting: any; feedback: any; openGroupProfile: any; addFriend: any; addColorSign: any; openPublicProfile: any; addGroupApp: any; shareMessageToFriend: any; }` | QQ 小程序专属的 open-type 合法值<br />[参考地址](https://q.qq.com/wiki/develop/miniprogram/component/form/button.html) |
 | tt | `{ share: any; getPhoneNumber: any; im: any; platformIm: any; navigateToVideoView: any; openAwemeUserProfile: any; openWebcastRoom: any; addCalendarEvent: any; addShortcut: any; joinGroup: any; privateMessage: any; authorizePrivateMessage: any; }` | TT 小程序专属的 open-type 合法值<br />[参考地址](https://developer.open-douyin.com/docs/resource/zh-CN/mini-app/develop/component/list/button/#open-type-%E7%9A%84%E5%90%88%E6%B3%95%E5%80%BC) |
 
@@ -394,6 +411,18 @@ lang 的合法值
 | API | 微信小程序 | 支付宝小程序 | H5 | React Native | Harmony |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | onGetPhoneNumberEventDetail.sign |  | ✔️ |  |  |  |
+
+### onGetPhoneNumberAndRiskLevelEventDetail
+
+| 参数 | 类型 |
+| --- | --- |
+| code | `string` |
+
+### onCreateLiveActivityEventDetail
+
+| 参数 | 类型 |
+| --- | --- |
+| code | `string` |
 
 ### onGetRealTimePhoneNumberEventDetail
 
