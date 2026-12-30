@@ -186,7 +186,7 @@ typeof ScrollViewProps
 | lowerThreshold | `number` | `50` | 否 | 距底部/右边多远时（单位px），触发 scrolltolower 事件 |
 | scrollTop | `number` |  | 否 | 设置竖向滚动条位置 |
 | scrollLeft | `number` |  | 否 | 设置横向滚动条位置 |
-| scrollIntoView | `string` |  | 否 | 值应为某子元素id（id不能以数字开头）。设置哪个方向可滚动，则在哪个方向滚动到该元素 |
+| scrollIntoView | `string` |  | 否 | 值为子元素的 `id`（不能以数字开头），沿可滚动的方向滚动到该元素。<br />在微信小程序（WebView）中，`scrollIntoView` 无法跨越 [`CustomWrapper`](/docs/components/viewContainer/custom-wrapper) 的组件边界定位内部节点。 |
 | scrollWithAnimation | `boolean` | `false` | 否 | 在设置滚动条位置时使用动画过渡 |
 | enableBackToTop | `boolean` | `false` | 否 | iOS 点击顶部状态栏、安卓双击标题栏时，滚动条返回顶部，只支持竖向 |
 | enableFlex | `boolean` | `false` | 否 | 启用 flexbox 布局。开启后，当前节点声明了 `display: flex` 就会成为 flex container，并作用于其孩子节点。 |
