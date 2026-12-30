@@ -177,6 +177,7 @@ export default {
 | [entryPagePath](#entrypagepath)                                   | String       | 小程序默认启动首页                                  |
 | [workers](#workers)                                               | String       | Worker 代码放置的目录                               |
 | [navigateToMiniProgramAppIdList](#navigatetominiprogramappidlist) | String Array | 需要跳转的小程序列表，详见 wx.navigateToMiniProgram |
+| [usingComponents](#usingcomponents)                               | Object       | 全局自定义组件配置                                  |
 
 ### networkTimeout
 
@@ -287,6 +288,24 @@ export default {
 
 当小程序需要使用 [Taro.navigateToMiniProgram](https://developers.weixin.qq.com/miniprogram/dev/api/wx.navigateToMiniProgram.html) 接口跳转到其他小程序时，需要先在配置文件中声明需要跳转的小程序 appId 列表，最多允许填写 10 个
 
+### usingComponents
+
+支持情况：<img src={require('@site/static/img/platform/weapp.png').default} className="icon_platform" width="25px"/> <img src={require('@site/static/img/platform/alipay.png').default} className="icon_platform" width="25px"/>
+
+在 `app.config.js` 中声明全局自定义组件后，各页面和自定义组件可以直接使用，无需逐页声明。
+
+- 微信小程序从微信开发者工具 1.02.1810190 起支持。
+- [支付宝小程序](https://opendocs.alipay.com/mini/framework/app-json#usingComponents)从支付宝小程序开发者工具 3.1.2 起支持。全局声明会增加主包体积，建议只在多处复用时使用。
+
+```js title="app.config.js"
+export default {
+  pages: ['pages/index/index'],
+  usingComponents: {
+    'custom-card': './components/custom-card/index',
+  },
+}
+```
+
 ## 微信小程序特有属性
 
 只在微信小程序中支持的属性。<img src={require('@site/static/img/platform/weapp.png').default} className="icon_platform" width="25px"/>
@@ -296,7 +315,6 @@ export default {
 | [functionalPages](#functionalpages) | Boolean | 是否启用插件功能页，默认关闭          |
 | [plugins](#plugins)                 | Object  | 使用到的插件                          |
 | [resizable](#resizable)             | Boolean | iPad 小程序是否支持屏幕旋转，默认关闭 |
-| [usingComponents](#usingcomponents) | Object  | 全局自定义组件配置                    |
 | [sitemapLocation](#sitemaplocation) | String  | 指明 sitemap.json 的位置              |
 | [style](#style)                     | String  | 指定使用升级后的 weui 样式            |
 | [useExtendedLib](#useextendedlib)   | Object  | 指定需要引用的扩展库                  |
@@ -325,12 +343,6 @@ export default {
 
 在 iPad 上运行的小程序可以设置支持[屏幕旋转](https://developers.weixin.qq.com/miniprogram/dev/framework/view/resizable.html)。
 在 PC 上运行的小程序，用户可以按照任意比例拖动窗口大小，也可以在小程序菜单中最大化窗口。
-
-### usingComponents
-
-> 微信开发者工具 1.02.1810190 及以上版本支持
-
-在此处声明的自定义组件视为全局自定义组件，在小程序内的页面或自定义组件中可以直接使用而无需再声明。
 
 ### sitemapLocation
 
