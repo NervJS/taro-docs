@@ -4,8 +4,10 @@ sidebar_label: createOffscreenCanvas
 ---
 
 创建离屏 canvas 实例
+H5 在页面中调用，默认尺寸为 300×150，可用时使用浏览器 OffscreenCanvas。
+H5 公共入口的专用类型可通过 `@tarojs/taro-h5/types/h5` 启用，也可从 `@tarojs/taro-h5` 导入同名函数。
 
-支持情况：<img title="微信小程序" src={require('@site/static/img/platform/weapp.png').default} className="icon_platform" width="25px"/> <img title="抖音小程序" src={require('@site/static/img/platform/tt.png').default} className="icon_platform" width="25px"/> <img title="H5" src={require('@site/static/img/platform/h5.png').default} className="icon_platform icon_platform--not-support" width="25px"/> <img title="ASCF元服务" src={require('@site/static/img/platform/ascf.png').default} className="icon_platform icon_platform--not-support" width="25px"/> <img title="React Native" src={require('@site/static/img/platform/rn.png').default} className="icon_platform icon_platform--not-support" width="25px"/> <img title="Harmony" src={require('@site/static/img/platform/harmony.png').default} className="icon_platform icon_platform--not-support" width="25px"/>
+支持情况：<img title="微信小程序" src={require('@site/static/img/platform/weapp.png').default} className="icon_platform" width="25px"/> <img title="抖音小程序" src={require('@site/static/img/platform/tt.png').default} className="icon_platform" width="25px"/> <img title="H5" src={require('@site/static/img/platform/h5.png').default} className="icon_platform" width="25px"/> <img title="React Native" src={require('@site/static/img/platform/rn.png').default} className="icon_platform icon_platform--not-support" width="25px"/> <img title="Harmony" src={require('@site/static/img/platform/harmony.png').default} className="icon_platform icon_platform--not-support" width="25px"/>
 
 > [参考文档](https://developers.weixin.qq.com/miniprogram/dev/api/canvas/wx.createOffscreenCanvas.html
 
@@ -38,16 +40,20 @@ sidebar_label: createOffscreenCanvas
 ## 示例代码
 
 ```tsx
-// 创建离屏 2D canvas 实例
+/// <reference types="@tarojs/taro-h5/types/h5" />
+import Taro from '@tarojs/taro'
+
 const canvas = Taro.createOffscreenCanvas({type: '2d', width: 300, height: 150})
 // 获取 context。注意这里必须要与创建时的 type 一致
 const context = canvas.getContext('2d')
+if (!context) throw new Error('2D context is unavailable')
 
 // 创建一个图片
 const image = canvas.createImage()
 // 等待图片加载
-await new Promise(resolve => {
-  image.onload = resolve
+await new Promise<void>((resolve, reject) => {
+  image.onload = () => resolve()
+  image.onerror = reject
   image.src = IMAGE_URL // 要加载的图片 url
 })
 
