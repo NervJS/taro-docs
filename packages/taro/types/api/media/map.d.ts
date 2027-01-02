@@ -560,7 +560,7 @@ declare module '../../index' {
     }
     interface RemoveMarkersOption {
       /** marker 的 id 集合。 */
-      markerIds: string[]
+      markerIds: number[]
       /** 接口调用结束的回调函数（调用成功、失败都会执行） */
       complete?: (res: TaroGeneral.CallbackResult) => void
       /** 接口调用失败的回调函数 */
@@ -609,7 +609,7 @@ declare module '../../index' {
       /** 聚合簇的坐标 */
       center: LatLng
       /** 该聚合簇内的点标记数据数组 */
-      markerIds: string[]
+      markerIds: number[]
     }
     interface LatLng {
       /** 纬度值 */
@@ -631,7 +631,7 @@ declare module '../../index' {
     createMapContext(
       /** Map 组件的 id */
       mapId: string,
-      /** 在自定义组件下，当前组件实例的this，以操作组件内 Map 组件 */
+      /** 在自定义组件下，当前组件实例的this，以操作组件内 Map 组件；weapp 也接受已挂载 Taro 节点（React ref.current），使用最近原生作用域 */
       component?: TaroGeneral.IAnyObject,
     ): MapContext
   }

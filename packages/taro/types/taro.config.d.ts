@@ -193,7 +193,7 @@ declare module './index' {
     /** 页面自定义组件配置
      * @see https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/
      */
-    usingComponents?: Record<string, string>
+    usingComponents?: Record<string, string | [string, string]>
     /** 指定使用升级后的 weui 样式
      * - v2: 可表明启用新版的组件样式
      * @default default
@@ -237,6 +237,13 @@ declare module './index' {
      */
     componentFramework?: 'exparser' | 'glass-easel'
     /**
+     * 在 WebView 渲染的页面上启用 glass-easel 运行时（微信基础库 3.8.12 起）。
+     * 需在应用中开启按需注入，建议与 componentFramework: 'glass-easel' 一起使用。
+     * @supported weapp
+     * @see https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/glass-easel/migration.html
+     */
+    glassEaselWebview?: boolean
+    /**
      * 指定特殊的样式隔离选项
      *
      * isolated 表示启用样式隔离，在自定义组件内外，使用 class 指定的样式将不会相互影响（一般情况下的默认值）
@@ -246,6 +253,12 @@ declare module './index' {
      * shared 表示页面 wxss 样式将影响到自定义组件，自定义组件 wxss 中指定的样式也会影响页面和其他设置了 apply-shared 或 shared 的自定义组件。（这个选项在插件中不可用。）
      */
     styleIsolation?: 'isolated' | 'apply-shared' | 'shared'
+    /**
+     * 构建期是否为递归壳 comp 开启额外实例绑定；同一编译 root 内任一页为 true 则该 root 的 comp 生效。
+     * 不会写入小程序页面 json。
+     * @default false
+     */
+    forceCustomWrapper?: boolean
     /**
      * 设置导航栏额外图标，目前支持设置属性 icon，值为图标 url（以 https/http 开头）或 base64 字符串，大小建议 30*30 px
      *
@@ -271,6 +284,15 @@ declare module './index' {
     iconPath?: string
     /** 选中时的图片路径，icon 大小限制为 40kb，建议尺寸为 81px * 81px ，当 position 为 top 时，此参数无效 */
     selectedIconPath?: string
+    /** tab 上按钮文字的多语言文案，键为语言标识，如 `zh_CN`、`zh_TW`、`zh_HK`、`en_US`、`ja_JP`
+     *
+     * 仅支付宝系小程序（如钉钉小程序）支持，编译时原样输出到 `tabBar.items[].name_locale`
+     * @example
+     * ```js
+     * { pagePath: 'pages/index/index', text: '首页', name_locale: { zh_CN: '首页', en_US: 'Home' } }
+     * ```
+     */
+    name_locale?: Record<string, string>
   }
 
   interface TabBar {
@@ -329,6 +351,81 @@ declare module './index' {
     independent?: boolean
     /** 分包支持引用独立的插件 */
     plugins?: Plugins
+  }
+
+  /** 匹配 sourceRoot 相对源码模块路径的谓词 */
+  type AsyncResourcePredicate = (resource: string) => boolean
+
+  /** 源码模块匹配条件，类比 webpack module.rules 的 test/include/exclude */
+  type AsyncResourceCondition = string | RegExp | AsyncResourcePredicate | Array<string | RegExp | AsyncResourcePredicate>
+
+  /** 顶层异步分包规则：匹配源码或 node_modules 模块并指定其动态 import 产物的输出目录 */
+  interface AsyncSubPackageRule {
+    /**
+     * 匹配模块路径（类比 webpack module.rules.test）。
+     * 支持匹配项目源码（src/...，同时向后兼容相对 sourceDir 的旧写法）与三方包（node_modules/<pkg>/...），分隔符统一为 /。
+     * 配置了 `minChunks` 时可省略，默认匹配所有符合阈值的纯异步 `src/` 与 `node_modules/` 模块。
+     */
+    test?: AsyncResourceCondition
+    /** 可选：进一步限定匹配范围。 */
+    include?: AsyncResourceCondition
+    /** 可选：命中即排除当前规则。 */
+    exclude?: AsyncResourceCondition
+    /**
+     * 异步子包根路径（相对于 outputRoot）。
+     * 支持前导 `../` 指向与 outputRoot 并列的外部异步分包（如 `'../cart-async'`），便于混合模式下将整个 dist/ 与异步分包作为两个并列分包集成到宿主小程序。
+     * 字符串表示固定目标；数组表示有序候选目标，由 maxSize 预算分配算法选择。
+     */
+    root: string | string[]
+    /**
+     * 同层级规则同时命中时数值较大者优先，默认 0。
+     * 规则解析严格遵循分层顺序：常规规则（未配置 `minChunks`）> 共享规则（`minChunks >= 2`）> 兜底规则（`minChunks: 1`），`priority` 仅在同层级规则间比较。
+     */
+    priority?: number
+    /**
+     * 可选：共享/兜底异步分包引用次数阈值（须为 >= 1 的整数，类比 webpack splitChunks.cacheGroups.minChunks）。
+     * - `minChunks >= 2`：抽离被多个不同异步分包（或不同消费分包根、及常规/直接消费混用场景）共同引用的纯异步模块（含 src / node_modules / json / 样式）。
+     * - `minChunks: 1`：作为最低优先级兜底规则，接收所有未命中常规 `test` 与 `minChunks >= 2` 规则的纯异步 chunk，防止漏配导致落入主包（`exclude` 对 chunk 内全部模块生效，`test`/`include` 匹配 chunk 根模块后私有样式与 helper 自动跟随）。
+     */
+    minChunks?: number
+    /**
+     * 可选：必须与 `minChunks` 配合使用的最小抽离体积（单位：字节，默认 0，且不能大于 `maxSize`）。
+     * 按异步分包内实际留存的 JS/JSON 模块体积估算（样式会搬迁回消费页；纯样式共享 chunk 不会生成空异步分包）。小于该体积的共享或兜底 chunk 不会被拆入该规则对应的异步分包。
+     */
+    minSize?: number
+    /**
+     * 每个物理目标的字节预算；归一化后存在多个不同 root 时必填。
+     * 口径为 chunk 内模块的未压缩体积估算，不等于最终完整包体积。
+     */
+    maxSize?: number
+  }
+
+  /** 子分包独立模板 root 配置项，可以是路径字符串或包含额外选项的对象 */
+  type SubPackageIndieRootConfig = string | {
+    /** 分包根路径（相对于 sourceDir） */
+    path: string
+    /** 是否禁用递归组件（comp/custom-wrapper/recursive-component）的生成。 */
+    disableRecursiveComponent?: boolean
+    /**
+     * 兼容配置，继续支持 main 已有的 source root 异步归属语义。
+     * 已有项目无需迁移；文件级归属需求可使用顶层 asyncSubPackages。
+     */
+    asyncSubPackage?: {
+      /** 异步子包根路径（相对于 sourceDir）。多个 root 可以配置相同的 target。 */
+      asyncRoot: string
+    }
+  }
+
+  /** 子分包独立模板配置项 */
+  interface SubPackageIndieConfig {
+    /**
+     * 主入口分包根路径（相对于 sourceDir），runtime chunks 将生成到此目录。
+     * @deprecated 不鼓励继续使用。新的异步分包需求请使用顶层 asyncSubPackages；
+     * mainPackageRoot 与顶层 asyncSubPackages 不兼容，混用会在构建时报错。
+     */
+    mainPackageRoot: SubPackageIndieRootConfig
+    /** 子组件分包根路径列表，只生成独立的模板文件 */
+    subPackageRoots?: SubPackageIndieRootConfig[]
   }
 
   interface Plugins {
@@ -470,6 +567,34 @@ declare module './index' {
      */
     subPackages?: SubPackage[]
     subpackages?: SubPackage[]
+    /** 微信小程序子分包独立模板配置（用于 newBlended 模式），支持多入口配置；其他平台会忽略该配置
+     * @example
+     * ```js
+     * subPackageIndie: [
+     *   {
+     *     mainPackageRoot: 'pages/order/index',
+     *     subPackageRoots: ['pages/order/list', 'pages/order/detail']
+     *   },
+     *   {
+     *     mainPackageRoot: 'pages/user/index',
+     *     subPackageRoots: ['pages/user/profile']
+     *   }
+     * ]
+     * ```
+     * @since 4.1.x
+     */
+    subPackageIndie?: SubPackageIndieConfig[]
+    /** 微信小程序异步分包规则（用于 newBlended 模式），按源码或 node_modules 模块指定动态 import 产物目录；其他平台会忽略该配置
+     * @example
+     * ```js
+     * asyncSubPackages: [
+     *   { test: 'components/heavy-content/index', root: 'async/heavy' },
+     *   { test: [/^src\/components\/reports\//, /^node_modules\/@example\/biz-comp\//], root: ['async/reports', 'async/reports-2'], maxSize: 1500000 },
+     * ]
+     * ```
+     * @since 4.3.x
+     */
+    asyncSubPackages?: AsyncSubPackageRule[]
     /** Worker 代码放置的目录
      * 使用 Worker 处理多线程任务时，设置 Worker 代码放置的目录
      * @since 1.9.90
@@ -581,7 +706,7 @@ declare module './index' {
       desc: string
       /** 在该场景下打开小程序时跳转页面 */
       path: string
-    }
+    }[]
     /** 定制化型服务商票据 */
     serviceProviderTicket?: string
     /** 半屏小程序 appId */
@@ -653,6 +778,13 @@ declare module './index' {
      */
     componentFramework?: 'exparser' | 'glass-easel'
     /**
+     * 在 WebView 渲染的页面上启用 glass-easel 运行时（微信基础库 3.8.12 起）。
+     * 需开启 lazyCodeLoading: 'requiredComponents'，建议与 componentFramework: 'glass-easel' 一起使用。
+     * @supported weapp
+     * @see https://developers.weixin.qq.com/miniprogram/dev/framework/custom-component/glass-easel/migration.html
+     */
+    glassEaselWebview?: boolean
+    /**
      * 多端模式场景接入身份管理服务时开启小程序授权页相关配置
      * @see https://dev.weixin.qq.com/docs/framework/getting_started/auth.html#%E6%96%B0%E6%89%8B%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B
      */
@@ -683,6 +815,11 @@ declare module './index' {
      * @supported alipay
      */
     behavior?: Behavior
+    /**
+     * 用于开启抖音小程序的 tt-dom 渲染模式
+     * @supported tt
+     */
+    enableTTDom?: boolean
   }
 
   interface Config extends PageConfig, AppConfig {
